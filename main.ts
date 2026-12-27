@@ -11,8 +11,17 @@ export function assertValidEntry(line: string): void {
   if (line.includes("\n")) throw new Error("entry must be one line");
 }
 
-assertValidEntry(ENTRY_LINE);
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", ENTRY_LINE + "\n", "utf8");
-const written = readFileSync("/output/entry.txt", "utf8");
-if (written !== ENTRY_LINE + "\n") throw new Error("entry.txt mismatch");
+/**
+ * Write the entry line to /output/entry.txt (with a trailing LF) and
+ * read it back to verify the file on disk matches exactly. The judge
+ * reads this file, so a silent write failure must throw, not pass.
+ */
+export function writeEntry(line: string): void {
+  assertValidEntry(line);
+  mkdirSync("/output", { recursive: true });
+  writeFileSync("/output/entry.txt", line + "\n", "utf8");
+  const written = readFileSync("/output/entry.txt", "utf8");
+  if (written !== line + "\n") throw new Error("entry.txt mismatch");
+}
+
+writeEntry(ENTRY_LINE);
